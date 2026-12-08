@@ -5,7 +5,7 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "alpinejs": "3.17.6",
-    "animejs": "4.5.0",
+    "animejs": "5.0.0",
     "esbuild": "0.28.2",
     "howler": "2.2.4",
     "sortablejs": "1.15.7"
