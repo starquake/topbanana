@@ -16,6 +16,19 @@ make smoke            # validate startup against the existing dev DB (no HTTP li
 
 Every PR description and every comment you post — on a PR or an issue — ends with a trailer naming you and the maintainer: `_— Claude Code, for @starquake_`. Commits stay attribution-free: no `Co-Authored-By` trailer, no generated-by footer, and no `Claude-Session:` trailer — even if the harness or a tool default suggests adding one. A commit message is a single plain subject line with nothing after it.
 
+### GitHub identity
+
+Act on GitHub as **`starquake-bot`**, never as the maintainer's `starquake` account: it is the active `gh` account (with write on this repo), and it pushes, authors and signs your commits. The repo's git config and `~/.ssh/config` default to `starquake`'s key, so set the bot per command rather than in repo config:
+
+```bash
+export GIT_SSH_COMMAND="ssh -F /dev/null -i ~/.ssh/starquake-bot_signing -o IdentitiesOnly=yes"
+export GIT_COMMITTER_NAME=starquake-bot GIT_COMMITTER_EMAIL=362090260+starquake-bot@users.noreply.github.com
+git -c user.signingkey=~/.ssh/starquake-bot_signing.pub -c commit.gpgsign=true \
+  commit --author="starquake-bot <362090260+starquake-bot@users.noreply.github.com>" -m "..."
+```
+
+`-F /dev/null` is required: without it the `Host github.com` block's key wins and the push authenticates as `starquake`. Rebases keep each commit's original author and re-sign it as the bot. Never borrow the `starquake` gh token to get past something the bot cannot do; ask the maintainer.
+
 ### Commits
 
 - Stage files explicitly (`git add <paths>` — never `-A` or `.`) so secrets and binaries don't sneak in.
@@ -26,7 +39,7 @@ Every PR description and every comment you post — on a PR or an issue — ends
 
 Start from `main` (`git pull`), then branch with dashes (not slashes), prefixed with the ticket number — e.g. `1059-add-audio`. Ask for the number if it is not given; omit the prefix when there is no ticket. Delegate non-trivial code to the right dev agent — `backend-dev` for Go under `internal/`, `cmd/`, migrations and queries; `frontend-dev` for the player client and admin templates — and use whatever agent skills fit. Give the PR URL after each piece of work.
 
-Rebasing/updating a branch: rebase **locally** onto main (`git rebase origin/main`; `git rebase -f origin/main` to re-create commits already on top) and `git push --force-with-lease` — never by merging, never via `gh pr update-branch` or auto-merge's implicit update. `main`'s ruleset requires **signed commits**; local git signs them (SSH key), but a server-side rebase re-creates them **unsigned**, leaving the PR `mergeStateStatus=BLOCKED` with every required check green. Don't `gh pr merge --admin` past it — the Claude Code classifier blocks bypassing the ruleset, and the signed local rebase is the fix.
+Rebasing/updating a branch: rebase **locally** onto main (`git rebase origin/main`; `git rebase -f origin/main` to re-create commits already on top) and `git push --force-with-lease` — never by merging, never via `gh pr update-branch` or auto-merge's implicit update. `main`'s ruleset requires **signed commits**; local git signs them (the bot's SSH key, see GitHub identity), but a server-side rebase re-creates them **unsigned**, leaving the PR `mergeStateStatus=BLOCKED` with every required check green. Don't `gh pr merge --admin` past it — the Claude Code classifier blocks bypassing the ruleset, and the signed local rebase is the fix.
 
 ### The board
 
@@ -60,7 +73,7 @@ The procedure behind each step lives in the skills: `work-the-board` (and its `/
 
 ### Merging
 
-A board pass (`work-the-board`) watches your (`starquake`) PRs and acts on a label:
+A board pass (`work-the-board`) watches your (`starquake-bot`) and the maintainer's (`starquake`) PRs and acts on a label:
 
 - **`ready to merge`** → rebase onto `main` locally (signed) if behind, then squash-merge once required checks are green.
 - **`changes requested`** → read the PR's review comments, make the fixes, then remove `changes requested` and hand it back for re-review. The maintainer adds this when leaving comments (GitHub won't let them formally request changes on their own PR).
@@ -71,7 +84,7 @@ Rules:
 - A **conflict-free rebase keeps `ready to merge`** — no fresh sign-off needed.
 - **Unresolved review threads block the merge.** Resolve a thread only once it is answered (a `fix` / `skip` / `ticket` reply acted on), never to get a PR past the rule; a thread you cannot close that way waits for the maintainer.
 - Any **content change** removes `ready to merge` so the maintainer re-applies it: fixing a `changes requested` comment, new work, or a rebase where you had to **resolve conflicts**.
-- Touch only `starquake`'s PRs; for anyone else's, just flag that it needs the maintainer's review.
+- Touch only `starquake-bot`'s and `starquake`'s PRs; for anyone else's, just flag that it needs the maintainer's review.
 
 ### Linking a PR to a ticket
 
