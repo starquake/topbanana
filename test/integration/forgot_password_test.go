@@ -106,7 +106,7 @@ func TestForgotPassword_RateLimited(t *testing.T) {
 
 	client := authClient(t)
 	first := postForgot(ctx, t, client, srv.BaseURL, "anyone")
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("first status = %d, want %d", got, want)
 	}

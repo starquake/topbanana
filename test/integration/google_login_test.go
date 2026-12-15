@@ -1020,15 +1020,15 @@ func (m *googleMock) handleToken(w http.ResponseWriter, r *http.Request) {
 // the header matches the JWKS entry so VerifyIDToken finds the key.
 func (m *googleMock) signIDToken(subject, email string, emailVerified bool) string {
 	header := mockJWTHeader{Alg: "RS256", Typ: "JWT", Kid: testGoogleKID}
-	now := time.Now().Unix()
+	nowSec := time.Now().Unix()
 	payload := mockIDTokenClaims{
 		Iss:           m.URL,
 		Aud:           testGoogleClientID,
 		Sub:           subject,
 		Email:         email,
 		EmailVerified: emailVerified,
-		Iat:           now,
-		Exp:           now + 3600,
+		Iat:           nowSec,
+		Exp:           nowSec + 3600,
 	}
 
 	headerJSON, err := json.Marshal(header)

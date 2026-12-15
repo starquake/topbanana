@@ -38,6 +38,12 @@ type Validator interface {
 // baseLayout is the template name every admin page (and error page) executes.
 const baseLayout = "base.gohtml"
 
+const (
+	quizIDParam    = "quizID"
+	roundIDParam   = "roundID"
+	quizPathPrefix = "/admin/quizzes/"
+)
+
 // NewTemplateRenderer creates a renderer for the admin surface with the given
 // logger, CSRF manager, and template path. It parses the template on creation.
 //
@@ -560,30 +566,24 @@ func questionByID(
 	qs, err := quizStore.GetQuestion(r.Context(), questionID)
 	if err != nil {
 		if errors.Is(err, quiz.ErrQuestionNotFound) {
-			logger.InfoContext(
-				r.Context(),
-				fmt.Sprintf("question with ID %d not found", questionID),
-				slog.Any("err", err),
-			)
+			logger.InfoContext(r.Context(), "question not found",
+				slog.Int64("question_id", questionID), slog.Any("err", err))
 			render404(w, r, logger, csrfMgr)
 
 			return nil, false
 		}
-		logger.ErrorContext(
-			r.Context(),
-			fmt.Sprintf("error fetching data for question with ID %d", questionID),
-			slog.Any("err", err),
-		)
+		logger.ErrorContext(r.Context(), "error fetching question",
+			slog.Int64("question_id", questionID), slog.Any("err", err))
 		render500(w, r, logger, csrfMgr)
 
 		return nil, false
 	}
 
 	if qs.QuizID != quizID {
-		logger.InfoContext(
-			r.Context(),
-			fmt.Sprintf("question %d belongs to quiz %d, not URL-scoped quiz %d", questionID, qs.QuizID, quizID),
-		)
+		logger.InfoContext(r.Context(), "question belongs to a different quiz than the URL",
+			slog.Int64("question_id", questionID),
+			slog.Int64("question_quiz_id", qs.QuizID),
+			slog.Int64("quiz_id", quizID))
 		render404(w, r, logger, csrfMgr)
 
 		return nil, false
@@ -1136,7 +1136,7 @@ func HandleQuizView(
 		var ok bool
 
 		var id int64
-		if id, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if id, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1500,7 +1500,7 @@ func HandleResetGameForPlayer(
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1542,7 +1542,7 @@ func HandleResetGameForPlayer(
 		// once the path value parses cleanly - formatting it back via
 		// strconv.FormatInt avoids gosec's open-redirect taint heuristic
 		// for fmt.Sprintf with a path argument.
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -1578,7 +1578,7 @@ func HandleQuizEdit(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.S
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1617,7 +1617,7 @@ func HandleQuizSave(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.S
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1741,7 +1741,7 @@ func HandleQuestionCreate(
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1835,7 +1835,7 @@ func HandleQuestionEdit(
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1884,7 +1884,7 @@ func HandleQuizSetMode(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1911,7 +1911,7 @@ func HandleQuizSetMode(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 			return
 		}
 
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -1928,7 +1928,7 @@ func HandleQuizDelete(
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -1974,7 +1974,7 @@ func HandleQuestionDelete(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore 
 		var ok bool
 
 		var quizID int64
-		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, "quizID"); !ok {
+		if quizID, ok = handlers.ParseIDFromPath(w, r, logger, quizIDParam); !ok {
 			return
 		}
 
@@ -2009,7 +2009,7 @@ func HandleQuestionDelete(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore 
 			return
 		}
 
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -2061,7 +2061,7 @@ func HandleQuestionSave(
 		// strconv.FormatInt dodges gosec G710's open-redirect heuristic
 		// - the qz.ID came from a request parameter through
 		// requireQuizOwner so gosec flags fmt.Sprintf's %d as tainted.
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(qctx.Quiz.ID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(qctx.Quiz.ID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -2095,7 +2095,7 @@ func loadQuestionForSave(
 	csrfMgr *csrf.Manager,
 	quizStore quiz.Store,
 ) (*questionSaveCtx, bool) {
-	quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+	quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 	if !ok {
 		return nil, false
 	}

@@ -47,13 +47,13 @@ SHA256SUM := $(shell command -v sha256sum >/dev/null 2>&1 && echo sha256sum || e
 # the prereq evaluates to empty and the download never fires. The
 # version MUST match `with: version:` in the lint job of .github/workflows/ci.yml
 # — bump both together; dependabot does not track this field.
-GOLANGCI_VERSION := v2.14.0
+GOLANGCI_VERSION := v2.16.0
 GOLANGCI_BIN     := $(BIN_DIR)/golangci-lint
 # From the release's golangci-lint-<version>-checksums.txt; update with the version.
-GOLANGCI_SHA256_linux-amd64  := ab90aeb7b066f92a33415b638a50fe5344bbb75a0d32ad30cc248d88f81032ab
-GOLANGCI_SHA256_linux-arm64  := ee7ec5f3453d15ddf106fae5a4d6c71737712348a979d1fe9cd52ec7ea299bae
-GOLANGCI_SHA256_darwin-amd64 := a5667c1c3536be1740133213e1e822bfb8f0d98ea12903174d6d5f635e4ed68d
-GOLANGCI_SHA256_darwin-arm64 := 5ef5f36a7147e91dc58ef9ef4d11bb7bad5ead0c76eb6c01327a73c641d1dcc3
+GOLANGCI_SHA256_linux-amd64  := 9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758
+GOLANGCI_SHA256_linux-arm64  := 528fd13315d32c624407cbd1f8e0193cbb469c3911ff5c998fbc5a40091e1066
+GOLANGCI_SHA256_darwin-amd64 := 7710ab59de86192b35ec8426689c2f872a76ee4bd9bb32d1b5250a46bcdbe073
+GOLANGCI_SHA256_darwin-arm64 := 8f3104e0d219eab74e020263cc3b7a19f5b8868bbf4778ccce2eaaa86bfe5bcf
 
 # sqlc version + binary path. Same parse-time-expansion reason for the
 # placement. Dependabot watches /tools/go.mod for new releases; mirror

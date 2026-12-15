@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"time"
 
 	"github.com/starquake/topbanana/internal/auth"
 	"github.com/starquake/topbanana/internal/bgtasks"
@@ -240,7 +239,7 @@ func dispatchRoleChangeNotice(
 			map[string]string{"role": localizedRoleLabel(loc, role)}),
 		Kind: mailer.KindRoleChangeNotice,
 	}
-	bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), mailer.SendTimeout+15*time.Second)
+	bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), mailer.SendTimeout+noticeSendMargin)
 	tasks.Go(func() {
 		defer cancel()
 		if err := sender.Send(bg, msg); err != nil {

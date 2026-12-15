@@ -147,7 +147,7 @@ func TestVerifyEmail_DuplicateClickReadsAsAlreadyUsed(t *testing.T) {
 	}
 
 	first := confirmVerifyLink(ctx, t, srv.BaseURL, raw)
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusOK; got != want {
 		t.Fatalf("first status = %d, want %d", got, want)
 	}

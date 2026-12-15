@@ -48,6 +48,8 @@ const opWrap = "%s: %w"
 // under; a shared const keeps revive's add-constant linter quiet.
 const emailKey = "email"
 
+const msgDBCloseError = "error closing database connection"
+
 // ResetPassword reads a new password from stdin and overwrites the
 // password_hash for the row identified by email. Operator-only tool
 // for the lost-admin-password case. stdin echo is disabled when stdin
@@ -81,7 +83,7 @@ func ResetPassword(
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil {
-			logger.ErrorContext(ctx, "error closing database connection", slog.Any("err", cerr))
+			logger.ErrorContext(ctx, msgDBCloseError, slog.Any("err", cerr))
 		}
 	}()
 
@@ -179,7 +181,7 @@ func PromoteAdmin(
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil {
-			logger.ErrorContext(ctx, "error closing database connection", slog.Any("err", cerr))
+			logger.ErrorContext(ctx, msgDBCloseError, slog.Any("err", cerr))
 		}
 	}()
 
@@ -233,7 +235,7 @@ func VerifyEmail(
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil {
-			logger.ErrorContext(ctx, "error closing database connection", slog.Any("err", cerr))
+			logger.ErrorContext(ctx, msgDBCloseError, slog.Any("err", cerr))
 		}
 	}()
 
@@ -306,7 +308,7 @@ func CreateAdmin(
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil {
-			logger.ErrorContext(ctx, "error closing database connection", slog.Any("err", cerr))
+			logger.ErrorContext(ctx, msgDBCloseError, slog.Any("err", cerr))
 		}
 	}()
 
@@ -513,7 +515,7 @@ func SeedDemo(ctx context.Context, getenv func(string) string, stderr io.Writer)
 	}
 	defer func() {
 		if cerr := conn.Close(); cerr != nil {
-			logger.ErrorContext(ctx, "error closing database connection", slog.Any("err", cerr))
+			logger.ErrorContext(ctx, msgDBCloseError, slog.Any("err", cerr))
 		}
 	}()
 
@@ -700,7 +702,7 @@ func Check(ctx context.Context, getenv func(string) string, stdout io.Writer) er
 		return err
 	}
 	if cerr := conn.Close(); cerr != nil {
-		logger.ErrorContext(ctx, "error closing database connection", slog.Any("err", cerr))
+		logger.ErrorContext(ctx, msgDBCloseError, slog.Any("err", cerr))
 
 		return fmt.Errorf("error closing database connection: %w", cerr)
 	}

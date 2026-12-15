@@ -15,13 +15,15 @@ import (
 	"github.com/starquake/topbanana/internal/mailer"
 )
 
+const emailPagePath = "/profile/email"
+
 // EmailChangeFlashCookieName / EmailChangeFlashCookiePath are the
 // per-flow constants the wiring layer feeds into [auth.NewSignedFlash]
 // when building the email-change flash. Exported so integration tests
 // can assert on the cookie name without re-declaring it.
 const (
 	EmailChangeFlashCookieName = "topbanana_email_change_flash"
-	EmailChangeFlashCookiePath = "/profile/email"
+	EmailChangeFlashCookiePath = emailPagePath
 )
 
 // Email-change-notice catalog keys; the notice goes to the user's own
@@ -70,7 +72,7 @@ func HandleProfileEmail(
 		player, ok := auth.PlayerFromContext(r.Context())
 		if !ok {
 			logger.ErrorContext(r.Context(), "profile email handler reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -120,7 +122,7 @@ func HandleProfileEmailChange(logger *slog.Logger, deps EmailChangeDeps) http.Ha
 		player, ok := auth.PlayerFromContext(r.Context())
 		if !ok {
 			logger.ErrorContext(r.Context(), "profile email change reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -143,7 +145,7 @@ func HandleProfileEmailChange(logger *slog.Logger, deps EmailChangeDeps) http.Ha
 			logger.InfoContext(r.Context(), "profile email change blocked: account has no password",
 				slog.Int64(logPlayerIDKey, player.ID))
 			deps.Flash.SetError(w, locale.Translate(loc, "profileEmail.providerManaged"), 0)
-			http.Redirect(w, r, "/profile/email", http.StatusSeeOther)
+			http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 
 			return
 		}
@@ -151,7 +153,7 @@ func HandleProfileEmailChange(logger *slog.Logger, deps EmailChangeDeps) http.Ha
 		newEmail := strings.ToLower(strings.TrimSpace(r.PostFormValue("new_email")))
 		if msg, ok := validateEmailChange(loc, newEmail, player.Email); !ok {
 			deps.Flash.SetError(w, msg, 0)
-			http.Redirect(w, r, "/profile/email", http.StatusSeeOther)
+			http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 
 			return
 		}
@@ -161,7 +163,7 @@ func HandleProfileEmailChange(logger *slog.Logger, deps EmailChangeDeps) http.Ha
 			logger.InfoContext(r.Context(), "profile email change rejected: current password incorrect",
 				slog.Int64(logPlayerIDKey, player.ID))
 			deps.Flash.SetError(w, locale.Translate(loc, "profile.currentPasswordIncorrect"), 0)
-			http.Redirect(w, r, "/profile/email", http.StatusSeeOther)
+			http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 
 			return
 		}
@@ -176,7 +178,7 @@ func HandleProfileEmailChange(logger *slog.Logger, deps EmailChangeDeps) http.Ha
 		// typed, so the notice can echo the address.
 		notice := strings.ReplaceAll(locale.Translate(loc, "profileEmail.changeRequested"), "{email}", newEmail)
 		deps.Flash.SetNotice(w, notice)
-		http.Redirect(w, r, "/profile/email", http.StatusSeeOther)
+		http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 	})
 }
 

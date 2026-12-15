@@ -25,6 +25,8 @@ const (
 	emailApprovalRequestBodyKey    locale.MessageID = "email.approvalRequest.body"
 )
 
+const verifyEmailTitleKey locale.MessageID = "verifyEmail.title"
+
 // logPlayerIDKey is the structured-log attribute key for a player id in this
 // file's best-effort verify/approval warnings.
 const logPlayerIDKey = "player_id"
@@ -99,7 +101,7 @@ func HandleVerifyEmailConfirm(logger *slog.Logger, csrfMgr *csrf.Manager) http.H
 		// The body carries the live token, so no cache may keep a copy.
 		w.Header().Set("Cache-Control", "no-store")
 		renderer.Render(w, r, http.StatusOK, verifyEmailPageData{
-			Title:        locale.Translate(loc, "verifyEmail.title"),
+			Title:        locale.Translate(loc, verifyEmailTitleKey),
 			Heading:      locale.Translate(loc, "verifyEmail.confirmHeading"),
 			Message:      locale.Translate(loc, "verifyEmail.confirmMessage"),
 			ConfirmToken: raw,
@@ -178,7 +180,7 @@ func HandleVerifyEmail(
 func renderMissingVerifyToken(w http.ResponseWriter, r *http.Request, renderer *render.Renderer) {
 	loc := locale.Resolve(r)
 	renderer.Render(w, r, http.StatusBadRequest, verifyEmailPageData{
-		Title:   locale.Translate(loc, "verifyEmail.title"),
+		Title:   locale.Translate(loc, verifyEmailTitleKey),
 		Heading: locale.Translate(loc, "verifyEmail.missingHeading"),
 		Message: locale.Translate(loc, "verifyEmail.missingMessage"),
 	})
@@ -420,13 +422,13 @@ func renderVerifyOutcome(
 		// new address between send and click. Render a distinct page
 		// so the visitor sees why the swap did not apply.
 		renderer.Render(w, r, http.StatusConflict, verifyEmailPageData{
-			Title:   locale.Translate(loc, "verifyEmail.title"),
+			Title:   locale.Translate(loc, verifyEmailTitleKey),
 			Heading: locale.Translate(loc, "verifyEmail.takenHeading"),
 			Message: locale.Translate(loc, "verifyEmail.takenMessage"),
 		})
 	case errors.Is(out.err, ErrVerifyTokenInvalid):
 		renderer.Render(w, r, http.StatusGone, verifyEmailPageData{
-			Title:   locale.Translate(loc, "verifyEmail.title"),
+			Title:   locale.Translate(loc, verifyEmailTitleKey),
 			Heading: locale.Translate(loc, "verifyEmail.invalidHeading"),
 			Message: locale.Translate(loc, "verifyEmail.invalidMessage"),
 		})
@@ -437,13 +439,13 @@ func renderVerifyOutcome(
 		// consume side already wrote consumed_at so the link cannot
 		// be replayed.
 		renderer.Render(w, r, http.StatusGone, verifyEmailPageData{
-			Title:   locale.Translate(loc, "verifyEmail.title"),
+			Title:   locale.Translate(loc, verifyEmailTitleKey),
 			Heading: locale.Translate(loc, "verifyEmail.invalidHeading"),
 			Message: locale.Translate(loc, "verifyEmail.notFoundMessage"),
 		})
 	default:
 		logger.ErrorContext(r.Context(), "verify email consume failed", slog.Any("err", out.err))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 	}
 }
 

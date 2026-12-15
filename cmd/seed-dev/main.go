@@ -89,7 +89,7 @@ const (
 	// any later reader.
 	answerWindowSeconds = 10
 	// mediaDirPerm is the permission for the media root the seeder creates
-	// when it does not already exist.
+	// when it does not already exist; world-readable like the server's.
 	mediaDirPerm os.FileMode = 0o755
 )
 
@@ -275,7 +275,7 @@ func run(logger *slog.Logger, cfg seedConfig) error {
 	// The media service writes audio + image files under mediaDir, so ensure the
 	// directory exists before storing (the production server creates it at
 	// startup; the seeder owns that here).
-	if mkErr := os.MkdirAll(cfg.mediaDir, mediaDirPerm); mkErr != nil {
+	if mkErr := os.MkdirAll(cfg.mediaDir, mediaDirPerm); mkErr != nil { //nolint:gosec // G301: see mediaDirPerm.
 		return fmt.Errorf("create media dir: %w", mkErr)
 	}
 	mediaSvc := media.NewService(

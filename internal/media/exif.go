@@ -28,6 +28,10 @@ const (
 	tiffHeaderSize = 8
 	ifdCountSize   = 2
 	tiffMagic      = 42
+	ifd0OffsetPos  = 4
+	entryTypePos   = 2
+	entryCountPos  = 4
+	entryValuePos  = 8
 )
 
 const exifHeader = "Exif\x00\x00"
@@ -65,7 +69,7 @@ func tiffOrientation(tiff []byte) int {
 	if order.Uint16(tiff[2:]) != tiffMagic {
 		return orientationNormal
 	}
-	ifd := int64(order.Uint32(tiff[4:]))
+	ifd := int64(order.Uint32(tiff[ifd0OffsetPos:]))
 	if ifd+ifdCountSize > int64(len(tiff)) {
 		return orientationNormal
 	}
@@ -78,10 +82,10 @@ func tiffOrientation(tiff []byte) int {
 		if order.Uint16(tiff[entry:]) != tagOrientation {
 			continue
 		}
-		if order.Uint16(tiff[entry+2:]) != typeShort || order.Uint32(tiff[entry+4:]) != 1 {
+		if order.Uint16(tiff[entry+entryTypePos:]) != typeShort || order.Uint32(tiff[entry+entryCountPos:]) != 1 {
 			return orientationNormal
 		}
-		v := int(order.Uint16(tiff[entry+8:]))
+		v := int(order.Uint16(tiff[entry+entryValuePos:]))
 		if v < orientationNormal || v > orientationRotate270 {
 			return orientationNormal
 		}

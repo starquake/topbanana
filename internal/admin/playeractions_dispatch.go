@@ -10,6 +10,9 @@ import (
 	"github.com/starquake/topbanana/internal/mailer"
 )
 
+// noticeSendMargin pads mailer.SendTimeout for a detached admin notice send.
+const noticeSendMargin = 15 * time.Second
+
 // dispatchAdminResendVerification mints + dispatches the verification
 // email on a detached goroutine. Mirrors auth.dispatchVerifyEmail so a
 // closed browser tab does not cancel the send and SMTP latency is not
@@ -36,7 +39,7 @@ func dispatchAdminResendVerification(
 
 		return false
 	}
-	bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), mailer.SendTimeout+15*time.Second)
+	bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), mailer.SendTimeout+noticeSendMargin)
 	tasks.Go(func() {
 		defer cancel()
 		auth.SendVerifyEmailBestEffort(bg, logger, tokens, sender,

@@ -24,7 +24,8 @@ const (
 
 	// dirPerm and filePerm are the permissions for the per-quiz directories and
 	// the written files. The media root itself is created at startup; these
-	// cover the per-quiz subdir created lazily on first upload.
+	// cover the per-quiz subdir created lazily on first upload. Kept group/world
+	// readable so a volume or backup process running as another user can read them.
 	dirPerm  os.FileMode = 0o755
 	filePerm os.FileMode = 0o644
 
@@ -358,7 +359,8 @@ func (s *Service) writeAndCommit(ctx context.Context, id int64, quizDir string, 
 	// Create the per-quiz directory only after the insert succeeds, so a quiz
 	// whose first upload fails at the insert is not left with a stray empty dir
 	// (#998).
-	if mkErr := os.MkdirAll(filepath.Join(s.root, quizDir), dirPerm); mkErr != nil {
+	quizPath := filepath.Join(s.root, quizDir)
+	if mkErr := os.MkdirAll(quizPath, dirPerm); mkErr != nil { //nolint:gosec // G301: see dirPerm.
 		s.cleanupRow(context.WithoutCancel(ctx), id)
 
 		return fmt.Errorf("creating quiz media directory: %w", mkErr)
@@ -425,13 +427,14 @@ func (s *Service) writeFiles(blobs []fileBlob) error {
 
 	for _, b := range blobs {
 		tmp := b.relPath + ".tmp"
-		if err := os.WriteFile(filepath.Join(s.root, tmp), b.data, filePerm); err != nil {
+		tmpPath := filepath.Join(s.root, tmp)
+		if err := os.WriteFile(tmpPath, b.data, filePerm); err != nil { //nolint:gosec // G306: see filePerm.
 			s.removeFiles(written)
 			s.removeFile(tmp)
 
 			return fmt.Errorf("writing media file %q: %w", b.relPath, err)
 		}
-		if err := os.Rename(filepath.Join(s.root, tmp), filepath.Join(s.root, b.relPath)); err != nil {
+		if err := os.Rename(tmpPath, filepath.Join(s.root, b.relPath)); err != nil {
 			s.removeFiles(written)
 			s.removeFile(tmp)
 

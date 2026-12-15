@@ -172,7 +172,7 @@ func Run(
 	defer func() {
 		conErr := conn.Close()
 		if conErr != nil {
-			logger.ErrorContext(signalCtx, "error closing database connection", slog.Any("err", conErr))
+			logger.ErrorContext(signalCtx, msgDBCloseError, slog.Any("err", conErr))
 		}
 	}()
 

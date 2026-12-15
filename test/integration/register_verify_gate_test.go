@@ -35,7 +35,7 @@ func TestRegister_HardGate_NoSessionUntilVerified(t *testing.T) {
 	csrf := fetchCSRFToken(ctx, t, client, srv.BaseURL+"/register")
 	resp := postRegister(ctx, t, client, srv.BaseURL, csrf, displayName, password)
 	body, err := io.ReadAll(resp.Body)
-	resp.Body.Close() //nolint:errcheck // cleanup.
+	resp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if err != nil {
 		t.Fatalf("ReadAll err = %v, want nil", err)
 	}
@@ -69,7 +69,7 @@ func TestRegister_HardGate_NoSessionUntilVerified(t *testing.T) {
 	// jar carries no session (register cleared it), so /profile bounces
 	// to /login.
 	gated := getWith(ctx, t, client, srv.BaseURL+"/profile")
-	gated.Body.Close() //nolint:errcheck // cleanup.
+	gated.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := gated.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("pre-verify /profile status = %d, want %d", got, want)
 	}
@@ -87,7 +87,7 @@ func TestRegister_HardGate_NoSessionUntilVerified(t *testing.T) {
 	}
 
 	after := getWith(ctx, t, loginClient, srv.BaseURL+"/profile")
-	defer after.Body.Close() //nolint:errcheck // cleanup.
+	defer after.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := after.StatusCode, http.StatusOK; got != want {
 		t.Errorf("post-verify /profile status = %d, want %d", got, want)
 	}

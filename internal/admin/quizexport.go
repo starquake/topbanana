@@ -360,7 +360,7 @@ func writeMediaEntry(zw *zip.Writer, mediaSvc MediaArchiver, m *media.Media) err
 // size-bounded, so buffering in memory is acceptable.
 func HandleQuizExport(logger *slog.Logger, quizStore quiz.Store, mediaSvc MediaArchiver) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}

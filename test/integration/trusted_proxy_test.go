@@ -23,7 +23,7 @@ func TestTrustedProxy_XFFHonouredWhenConfigured(t *testing.T) {
 
 	client := authClient(t)
 	first := postForgotWithXFF(ctx, t, client, srv.BaseURL, "1.2.3.4")
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("first status = %d, want %d", got, want)
 	}
@@ -52,7 +52,7 @@ func TestTrustedProxy_XFFIgnoredByDefault(t *testing.T) {
 
 	client := authClient(t)
 	first := postForgotWithXFF(ctx, t, client, srv.BaseURL, "1.2.3.4")
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("first status = %d, want %d", got, want)
 	}

@@ -122,7 +122,7 @@ func TestVerifyGate_AfterVerifyAdminReachesDashboard(t *testing.T) {
 	}
 
 	verify := confirmVerifyLinkWithClient(ctx, t, srv.BaseURL, raw, client)
-	verify.Body.Close() //nolint:errcheck // cleanup.
+	verify.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := verify.StatusCode, http.StatusOK; got != want {
 		t.Fatalf("verify status = %d, want %d", got, want)
 	}
@@ -150,7 +150,7 @@ func TestVerifyGate_ResendRateLimited(t *testing.T) {
 	csrfToken := fetchCSRFToken(ctx, t, client, srv.BaseURL+"/verify-email/pending")
 
 	first := postResend(ctx, t, client, srv.BaseURL, csrfToken)
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("first resend status = %d, want %d", got, want)
 	}

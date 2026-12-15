@@ -8,7 +8,8 @@ import (
 	"os"
 )
 
-// mediaDirPerm is the permission for the media root created at startup.
+// mediaDirPerm is the permission for the media root created at startup, kept
+// world-readable so a volume or backup process running as another user can read it.
 const mediaDirPerm os.FileMode = 0o755
 
 // errEmptyMediaDir is returned by ensureMediaDir when MediaDir resolves to the
@@ -37,7 +38,7 @@ func mkMediaDir(dir string) error {
 	if dir == "" {
 		return errEmptyMediaDir
 	}
-	if err := os.MkdirAll(dir, mediaDirPerm); err != nil {
+	if err := os.MkdirAll(dir, mediaDirPerm); err != nil { //nolint:gosec // G301: see mediaDirPerm.
 		return fmt.Errorf("creating media directory %q: %w", dir, err)
 	}
 

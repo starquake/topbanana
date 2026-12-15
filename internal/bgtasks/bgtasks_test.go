@@ -28,8 +28,8 @@ func TestTracker_WaitBlocksUntilTasksFinish(t *testing.T) {
 	go func() { waitDone <- tr.Wait(t.Context()) }()
 
 	select {
-	case <-waitDone:
-		t.Fatal("Wait returned before the task finished")
+	case err := <-waitDone:
+		t.Fatalf("Wait returned before the task finished: %v", err)
 	case <-time.After(50 * time.Millisecond):
 	}
 

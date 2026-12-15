@@ -50,6 +50,8 @@ const (
 	// loginPendingApprovalPath is the GET page every sign-in path redirects an
 	// unapproved account to under LOGIN_APPROVAL_REQUIRED (#1227).
 	loginPendingApprovalPath = "/login/pending-approval"
+	// nextParam carries the post-login redirect target.
+	nextParam = "next"
 )
 
 // Structured-log attribute keys for the authentication-outcome lines
@@ -222,7 +224,7 @@ func HandleRegisterSubmit(
 		hashed, err := HashPassword(password)
 		if err != nil {
 			logger.ErrorContext(r.Context(), "error hashing password", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -293,7 +295,7 @@ func handleRegisterError(
 		})
 	default:
 		logger.ErrorContext(r.Context(), "error creating player", slog.Any("err", err))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 	}
 }
 
@@ -455,7 +457,7 @@ func HandleLoginForm(
 	renderer := newTemplateRenderer(logger, csrfMgr, "auth/pages/login.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next := SafeNextPath(r.URL.Query().Get("next"))
+		next := SafeNextPath(r.URL.Query().Get(nextParam))
 		if redirectIfSignedIn(w, r, players, sessions, next) {
 			return
 		}
@@ -782,7 +784,7 @@ func authenticateLogin(
 			return nil, false
 		}
 		logger.ErrorContext(r.Context(), "error looking up player", slog.Any("err", err))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 		return nil, false
 	}
@@ -908,7 +910,7 @@ func renderLoginRateLimited(
 		ShowRegister:       cfg.registrationEnabled,
 		ShowGoogle:         cfg.googleEnabled,
 		ShowForgotPassword: cfg.forgotPasswordEnabled,
-		Next:               SafeNextPath(r.PostFormValue("next")),
+		Next:               SafeNextPath(r.PostFormValue(nextParam)),
 	})
 }
 
@@ -917,7 +919,7 @@ func renderLoginRateLimited(
 // Pulled out of HandleLoginSubmit so the handler stays under revive's
 // function-length limit (#449).
 func redirectAfterLogin(w http.ResponseWriter, r *http.Request, role string) {
-	target := SafeNextPath(r.PostFormValue("next"))
+	target := SafeNextPath(r.PostFormValue(nextParam))
 	if target == "" {
 		target = landingPathFor(role)
 	}
@@ -1018,7 +1020,7 @@ func renderInvalidCredentials(
 		ShowForgotPassword: cfg.forgotPasswordEnabled,
 		// Preserve the posted next so a failed login attempt does not
 		// drop the visitor's intended destination (#449).
-		Next: SafeNextPath(r.PostFormValue("next")),
+		Next: SafeNextPath(r.PostFormValue(nextParam)),
 	})
 }
 

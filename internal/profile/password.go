@@ -30,7 +30,7 @@ func HandleProfilePassword(logger *slog.Logger, csrfMgr *csrf.Manager) http.Hand
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := auth.PlayerFromContext(r.Context()); !ok {
 			logger.ErrorContext(r.Context(), "profile password handler reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -61,7 +61,7 @@ func HandleProfilePasswordChange(
 		player, ok := auth.PlayerFromContext(r.Context())
 		if !ok {
 			logger.ErrorContext(r.Context(), "profile password change reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -134,7 +134,7 @@ func rotateAndRefresh(
 	hashed, err := auth.HashPassword(newPassword)
 	if err != nil {
 		logger.ErrorContext(r.Context(), "error hashing new password", slog.Any("err", err))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 		return false
 	}
@@ -146,7 +146,7 @@ func rotateAndRefresh(
 		} else {
 			logger.ErrorContext(r.Context(), "error rotating password", slog.Any("err", rotateErr))
 		}
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 		return false
 	}
@@ -154,7 +154,7 @@ func rotateAndRefresh(
 	refreshed, err := players.GetPlayerByID(r.Context(), playerID)
 	if err != nil {
 		logger.ErrorContext(r.Context(), "error reloading player after password change", slog.Any("err", err))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 		return false
 	}

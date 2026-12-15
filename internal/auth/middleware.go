@@ -45,7 +45,7 @@ func EnsurePlayer(
 		player, err := loadSessionPlayer(r, players, sessions)
 		if err != nil && !errors.Is(err, ErrPlayerNotFound) {
 			logger.ErrorContext(r.Context(), "error loading player for ensure", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -69,7 +69,7 @@ func EnsurePlayer(
 		player, err = mintAnonymousPlayer(r.Context(), players)
 		if err != nil {
 			logger.ErrorContext(r.Context(), "error creating anonymous player", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -168,7 +168,7 @@ func RequireGameHost(
 				return
 			}
 			logger.ErrorContext(r.Context(), "error loading player for host check", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -214,7 +214,7 @@ func RequireAdmin(
 				return
 			}
 			logger.ErrorContext(r.Context(), "error loading player for admin check", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -254,7 +254,7 @@ func RequireAuthenticated(
 				return
 			}
 			logger.ErrorContext(r.Context(), "error loading player for authn check", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
