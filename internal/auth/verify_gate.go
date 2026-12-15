@@ -112,7 +112,7 @@ func HandleVerifyPending(
 			return
 		}
 
-		data := verifyPendingData{Title: locale.Translate(locale.Resolve(r), "verifyEmail.title"), Email: p.Email}
+		data := verifyPendingData{Title: locale.Translate(locale.Resolve(r), verifyEmailTitleKey), Email: p.Email}
 		if fr := flash.Read(w, r); fr.OK {
 			data.Notice = fr.Notice
 			data.Error = fr.Err

@@ -15,13 +15,15 @@ import (
 	"github.com/starquake/topbanana/internal/mailer"
 )
 
+const invitesPath = "/admin/invites"
+
 // InviteFlashCookieName is the one-shot banner cookie for the invite
 // management page. Scoped to /admin/invites so a revoke/resend PRG hop and
 // the create-submit PRG hop both see it, without leaking onto the rest of
 // /admin.
 const (
 	InviteFlashCookieName = "topbanana_admin_invite_flash"
-	InviteFlashCookiePath = "/admin/invites"
+	InviteFlashCookiePath = invitesPath
 )
 
 // inviteRow is one row in the pending-invites table. The InvitedBy label
@@ -121,7 +123,7 @@ func loadInvitesPage(
 // second copy of the form.
 func HandleInviteRedirect() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/admin/invites", http.StatusMovedPermanently)
+		http.Redirect(w, r, invitesPath, http.StatusMovedPermanently)
 	})
 }
 
@@ -179,7 +181,7 @@ func HandleInviteSubmit(logger *slog.Logger, csrfMgr *csrf.Manager, deps InviteD
 			return
 		}
 		setInviteNotice(deps.Flash, w, result.banner)
-		http.Redirect(w, r, "/admin/invites", http.StatusSeeOther)
+		http.Redirect(w, r, invitesPath, http.StatusSeeOther)
 	})
 }
 
@@ -222,7 +224,7 @@ func HandleInviteResend(logger *slog.Logger, deps InviteDeps) http.Handler {
 				slog.Int64("invite_id", inviteID), slog.Any("err", err))
 			setInviteError(deps.Flash, w, "Could not resend the invite. Try again.")
 		}
-		http.Redirect(w, r, "/admin/invites", http.StatusSeeOther)
+		http.Redirect(w, r, invitesPath, http.StatusSeeOther)
 	})
 }
 
@@ -251,7 +253,7 @@ func HandleInviteRevoke(logger *slog.Logger, deps InviteDeps) http.Handler {
 				slog.Int64("invite_id", inviteID), slog.Any("err", err))
 			setInviteError(deps.Flash, w, "Could not revoke the invite. Try again.")
 		}
-		http.Redirect(w, r, "/admin/invites", http.StatusSeeOther)
+		http.Redirect(w, r, invitesPath, http.StatusSeeOther)
 	})
 }
 

@@ -11,9 +11,9 @@ func navSection(path string) string {
 		return "quizzes"
 	case strings.HasPrefix(path, "/admin/players"):
 		return "players"
-	case strings.HasPrefix(path, "/admin/invites"):
+	case strings.HasPrefix(path, invitesPath):
 		return "invites"
-	case strings.HasPrefix(path, "/admin/email"):
+	case strings.HasPrefix(path, emailPagePath):
 		return "email"
 	case strings.HasPrefix(path, "/admin/settings"):
 		return "settings"

@@ -117,7 +117,7 @@ func TestRegister_DisabledReturns404(t *testing.T) {
 	client := authClient(t)
 
 	getResp := doRequest(ctx, t, client, http.MethodGet, srv.BaseURL+"/register", nil)
-	getResp.Body.Close() //nolint:errcheck // cleanup.
+	getResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := getResp.StatusCode, http.StatusNotFound; got != want {
 		t.Errorf("GET /register status = %d, want %d (registration disabled)", got, want)
 	}
@@ -128,7 +128,7 @@ func TestRegister_DisabledReturns404(t *testing.T) {
 	form.Add("password", "correct-battery-13")
 	form.Add("password_confirm", "correct-battery-13")
 	postResp := doRequest(ctx, t, client, http.MethodPost, srv.BaseURL+"/register", strings.NewReader(form.Encode()))
-	postResp.Body.Close() //nolint:errcheck // cleanup.
+	postResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := postResp.StatusCode, http.StatusNotFound; got != want {
 		t.Errorf("POST /register status = %d, want %d (registration disabled)", got, want)
 	}
@@ -230,7 +230,7 @@ func TestCSRF_RejectsMissingAndBadToken(t *testing.T) {
 	missingResp := doRequest(
 		ctx, t, authClient(t), http.MethodPost, srv.BaseURL+"/login", strings.NewReader(missing.Encode()),
 	)
-	missingResp.Body.Close() //nolint:errcheck // cleanup.
+	missingResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := missingResp.StatusCode, http.StatusForbidden; got != want {
 		t.Errorf("POST /login without CSRF token status = %d, want %d", got, want)
 	}
@@ -248,7 +248,7 @@ func TestCSRF_RejectsMissingAndBadToken(t *testing.T) {
 	badResp := doRequest(
 		ctx, t, client, http.MethodPost, srv.BaseURL+"/register", strings.NewReader(bad.Encode()),
 	)
-	badResp.Body.Close() //nolint:errcheck // cleanup.
+	badResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := badResp.StatusCode, http.StatusForbidden; got != want {
 		t.Errorf("POST /register with bad CSRF token status = %d, want %d", got, want)
 	}

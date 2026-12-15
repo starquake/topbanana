@@ -67,7 +67,7 @@ func TestDemo_HostCannotRenameItself(t *testing.T) {
 
 	client := authClient(t)
 	enterResp := httpPostEmpty(ctx, t, client, baseURL+"/demo/enter")
-	enterResp.Body.Close() //nolint:errcheck // cleanup.
+	enterResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := enterResp.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("POST /demo/enter status = %d, want %d", got, want)
 	}
@@ -82,7 +82,7 @@ func TestDemo_HostCannotRenameItself(t *testing.T) {
 	}
 
 	nextResp := httpPostEmpty(ctx, t, authClient(t), baseURL+"/demo/enter")
-	nextResp.Body.Close() //nolint:errcheck // cleanup.
+	nextResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := nextResp.StatusCode, http.StatusSeeOther; got != want {
 		t.Errorf("second POST /demo/enter status = %d, want %d", got, want)
 	}
@@ -177,7 +177,7 @@ func TestDemo_ProfileLockedInDemoMode(t *testing.T) {
 
 	// The shared demo Host must not be able to sign every other visitor out.
 	resp := httpPostEmpty(ctx, t, authClient(t), srv.BaseURL+"/profile/sign-out-other-devices")
-	resp.Body.Close() //nolint:errcheck // cleanup.
+	resp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := resp.StatusCode, http.StatusNotFound; got != want {
 		t.Errorf("POST /profile/sign-out-other-devices (demo mode) status = %d, want %d", got, want)
 	}

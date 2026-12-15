@@ -26,7 +26,7 @@ func HandleSignOutOtherDevices(
 		player, ok := auth.PlayerFromContext(r.Context())
 		if !ok {
 			logger.ErrorContext(r.Context(), "sign out other devices reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -43,7 +43,7 @@ func HandleSignOutOtherDevices(
 		if err != nil {
 			logger.ErrorContext(r.Context(), "error bumping session version",
 				slog.Int64(logPlayerIDKey, player.ID), slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}

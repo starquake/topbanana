@@ -36,6 +36,8 @@ type EmailRecorder interface {
 // floodgate (#321).
 const EmailTestRateLimit = 10 * time.Second
 
+const emailPagePath = "/admin/email"
+
 // MaxFormSizeMiddleware wraps r.Body in [http.MaxBytesReader] before
 // the next handler (or any other middleware that calls ParseForm) runs,
 // capping the bytes a single form submission can consume. The CSRF
@@ -284,14 +286,14 @@ func HandleEmailTest(
 			// stamp is not clobbered here.
 			limiter.Cancel(ip, token)
 			flash.SetError(w, "Recipient is not a valid email address.", 0, typedTo)
-			http.Redirect(w, r, "/admin/email", http.StatusSeeOther)
+			http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 
 			return
 		}
 		if !ok {
 			limiter.Cancel(ip, token)
 			flash.SetError(w, "Enter a recipient email address - your account has no email on file.", 0, typedTo)
-			http.Redirect(w, r, "/admin/email", http.StatusSeeOther)
+			http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 
 			return
 		}
@@ -309,7 +311,7 @@ func HandleEmailTest(
 // so this is a defensive fallback rather than the primary path.
 func HandleEmailTestRefresh() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/admin/email", http.StatusSeeOther)
+		http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 	})
 }
 
@@ -334,7 +336,7 @@ func rateLimited(
 	// Retry-After alongside the human-readable banner: humans see the
 	// flash on the follow-up GET; scripted callers honour the header.
 	w.Header().Set("Retry-After", strconv.Itoa(seconds))
-	http.Redirect(w, r, "/admin/email", http.StatusSeeOther)
+	http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 
 	return time.Time{}, true
 }
@@ -370,7 +372,7 @@ func sendTestAndRedirect(
 		logger.InfoContext(r.Context(), "test email send failed", slog.Any("err", err))
 		flash.SetError(w, "Send failed: "+err.Error(), 0, echoTo)
 	}
-	http.Redirect(w, r, "/admin/email", http.StatusSeeOther)
+	http.Redirect(w, r, emailPagePath, http.StatusSeeOther)
 }
 
 // resolveTestRecipient picks the recipient for the test send.

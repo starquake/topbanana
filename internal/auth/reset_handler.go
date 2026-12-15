@@ -119,7 +119,7 @@ func HandleResetSubmit(
 		hashed, err := HashPassword(password)
 		if err != nil {
 			logger.ErrorContext(r.Context(), "reset-password hash failed", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -137,7 +137,7 @@ func HandleResetSubmit(
 			)
 		default:
 			logger.ErrorContext(r.Context(), "reset-password consume failed", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 		}
 	})
 }

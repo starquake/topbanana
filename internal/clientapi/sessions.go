@@ -41,11 +41,11 @@ func HandleSessionCreate(service *livesession.Service) http.Handler {
 		player, ok := auth.PlayerFromContext(ctx)
 		if !ok {
 			logger.ErrorContext(ctx, "missing player on context for session create")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 		// Host gate (decision 4): only host/admin can open a session. A
 		// signed-in Player gets a 403 - the create endpoint's existence is
 		// not secret, unlike the admin surface.
@@ -110,13 +110,13 @@ func HandleSessionJoin(service *livesession.Service) http.Handler {
 		player, ok := auth.PlayerFromContext(ctx)
 		if !ok {
 			logger.ErrorContext(ctx, "missing player on context for session join")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
-		joined, err := service.Join(ctx, r.PathValue("code"), player.ID)
+		joined, err := service.Join(ctx, r.PathValue(codeParam), player.ID)
 		if err != nil {
 			switch {
 			case errors.Is(err, livesession.ErrSessionNotFound):
@@ -153,11 +153,11 @@ func HandleSessionReady(service *livesession.Service) http.Handler {
 		player, ok := auth.PlayerFromContext(ctx)
 		if !ok {
 			logger.ErrorContext(ctx, "missing player on context for session ready")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
 		req, err := handlers.DecodeJSON[readyRequest](w, r)
 		if err != nil {
@@ -166,7 +166,7 @@ func HandleSessionReady(service *livesession.Service) http.Handler {
 			return
 		}
 
-		if err = service.SetReady(ctx, r.PathValue("code"), player.ID, req.Ready); err != nil {
+		if err = service.SetReady(ctx, r.PathValue(codeParam), player.ID, req.Ready); err != nil {
 			if errors.Is(err, livesession.ErrSessionNotFound) || errors.Is(err, livesession.ErrNotParticipant) {
 				http.NotFound(w, r)
 
@@ -201,13 +201,13 @@ func hostSessionAction(
 		player, ok := auth.PlayerFromContext(ctx)
 		if !ok {
 			logger.ErrorContext(ctx, "missing player on context for session "+what)
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
-		err := action(ctx, r.PathValue("code"), player.ID)
+		err := action(ctx, r.PathValue(codeParam), player.ID)
 		switch {
 		case err == nil, errors.Is(err, idempotent):
 			w.WriteHeader(http.StatusNoContent)
@@ -271,11 +271,11 @@ func HandleSessionAnswer(service *livesession.Service) http.Handler {
 		player, ok := auth.PlayerFromContext(ctx)
 		if !ok {
 			logger.ErrorContext(ctx, "missing player on context for session answer")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
 		req, err := handlers.DecodeJSON[answerRequest](w, r)
 		if err != nil {
@@ -284,7 +284,7 @@ func HandleSessionAnswer(service *livesession.Service) http.Handler {
 			return
 		}
 
-		err = service.SubmitAnswer(ctx, r.PathValue("code"), player.ID, req.OptionID, time.Now().UTC())
+		err = service.SubmitAnswer(ctx, r.PathValue(codeParam), player.ID, req.OptionID, time.Now().UTC())
 		switch {
 		case err == nil:
 			w.WriteHeader(http.StatusNoContent)
@@ -314,13 +314,13 @@ func HandleSessionLeave(service *livesession.Service) http.Handler {
 		player, ok := auth.PlayerFromContext(ctx)
 		if !ok {
 			logger.ErrorContext(ctx, "missing player on context for session leave")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
-		err := service.Leave(ctx, r.PathValue("code"), player.ID)
+		err := service.Leave(ctx, r.PathValue(codeParam), player.ID)
 		switch {
 		case err == nil:
 			w.WriteHeader(http.StatusNoContent)
@@ -501,9 +501,9 @@ func HandleSessionState(service *livesession.Service) http.Handler {
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
-		state, err := service.GetSessionState(ctx, r.PathValue("code"), player.ID)
+		state, err := service.GetSessionState(ctx, r.PathValue(codeParam), player.ID)
 		if err != nil {
 			if errors.Is(err, livesession.ErrSessionNotFound) || errors.Is(err, livesession.ErrNotParticipant) {
 				http.NotFound(w, r)
@@ -542,9 +542,9 @@ func HandleSessionAudio(service *livesession.Service) http.Handler {
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
-		state, err := service.GetSessionState(ctx, r.PathValue("code"), player.ID)
+		state, err := service.GetSessionState(ctx, r.PathValue(codeParam), player.ID)
 		if err != nil {
 			if errors.Is(err, livesession.ErrSessionNotFound) || errors.Is(err, livesession.ErrNotParticipant) {
 				http.NotFound(w, r)
@@ -930,12 +930,12 @@ func HandleSessionEvents(
 
 			return
 		}
-		logger = logger.With(slog.Int64("player", player.ID))
+		logger = logger.With(slog.Int64(logPlayerKey, player.ID))
 
 		// Gate BEFORE any header write so a non-participant / unknown code
 		// can still be surfaced as a proper HTTP 404 rather than a half-open
 		// text/event-stream.
-		view, err := service.AuthorizeView(ctx, r.PathValue("code"), player.ID)
+		view, err := service.AuthorizeView(ctx, r.PathValue(codeParam), player.ID)
 		if err != nil {
 			if errors.Is(err, livesession.ErrSessionNotFound) || errors.Is(err, livesession.ErrNotParticipant) {
 				http.NotFound(w, r)

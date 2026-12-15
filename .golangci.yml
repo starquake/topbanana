@@ -134,7 +134,12 @@ linters:
           arguments:
             - maxLitCount: "3"
               allow-strs: '"","%v: %w","err"'
-              allow-ints: "0,1,2"
+              allow-ints: "0,1,2,10"
+        - name: unhandled-error
+          arguments:
+            # Documented to always return a nil error.
+            - '^bytes\.Buffer\.Write\w*$'
+            - '^strings\.Builder\.Write\w*$'
         - name: max-public-structs
           disabled: true
         - name: function-length

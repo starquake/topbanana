@@ -109,7 +109,7 @@ func HandleGoogleLogin(logger *slog.Logger, authn *GoogleAuthenticator) http.Han
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if err := authn.ensureProvider(r.Context()); err != nil {
 			logger.ErrorContext(r.Context(), "error initialising oidc provider", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -117,7 +117,7 @@ func HandleGoogleLogin(logger *slog.Logger, authn *GoogleAuthenticator) http.Han
 		nonce, err := newStateNonce()
 		if err != nil {
 			logger.ErrorContext(r.Context(), "error generating state nonce", slog.Any("err", err))
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -128,7 +128,7 @@ func HandleGoogleLogin(logger *slog.Logger, authn *GoogleAuthenticator) http.Han
 		// new value or with a clear - so a stale cookie from an
 		// abandoned earlier flow cannot leak its destination into this
 		// login.
-		if next := SafeNextPath(r.URL.Query().Get("next")); next != "" {
+		if next := SafeNextPath(r.URL.Query().Get(nextParam)); next != "" {
 			http.SetCookie(w, googleNextCookie(
 				signNext(authn.stateKey, next), authn.cfg.SecureCookies, googleStateMaxAge,
 			))
@@ -193,7 +193,7 @@ func HandleGoogleCallback(
 
 		result := authn.exchangeAndVerify(r, logger)
 		if result.Fatal {
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}

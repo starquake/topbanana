@@ -13,8 +13,8 @@ import (
 	"github.com/starquake/topbanana/internal/session"
 )
 
-// msgInternalError is the generic 500 body the accept-invite flow writes on an
-// unrecoverable store failure.
+// msgInternalError is the generic 500 body auth handlers write on an
+// unrecoverable failure.
 const msgInternalError = "internal error"
 
 // invitePageData backs the accept_invite.gohtml template. DisplayName is

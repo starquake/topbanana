@@ -112,7 +112,7 @@ func TestVerifyEmailRequest_RateLimited(t *testing.T) {
 
 	client := authClient(t)
 	first := postVerifyRequest(ctx, t, client, srv.BaseURL, "anyone@example.test")
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("first status = %d, want %d", got, want)
 	}
@@ -155,7 +155,7 @@ func TestVerifyEmailRequest_UnverifiedMatchMintsToken(t *testing.T) {
 
 	client := authClient(t)
 	resp := postVerifyRequest(ctx, t, client, srv.BaseURL, "verify-req-real@example.test")
-	resp.Body.Close() //nolint:errcheck // cleanup.
+	resp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := resp.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("status = %d, want %d", got, want)
 	}
@@ -186,7 +186,7 @@ func TestVerifyEmailRequest_AlreadyVerifiedMintsNoToken(t *testing.T) {
 
 	client := authClient(t)
 	resp := postVerifyRequest(ctx, t, client, srv.BaseURL, "verify-req-done@example.test")
-	resp.Body.Close() //nolint:errcheck // cleanup.
+	resp.Body.Close() //nolint:errcheck,revive // cleanup.
 
 	// 200ms is long enough that an async dispatch would have committed
 	// its token row by now; if the assertion is going to fail, this is

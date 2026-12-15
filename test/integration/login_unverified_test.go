@@ -41,7 +41,7 @@ func TestLogin_UnverifiedEmail_BlocksAndResends(t *testing.T) {
 	regClient := authClient(t)
 	regCSRF := fetchCSRFToken(ctx, t, regClient, srv.BaseURL+"/register")
 	registerResp := postRegister(ctx, t, regClient, srv.BaseURL, regCSRF, displayName, password)
-	registerResp.Body.Close() //nolint:errcheck // cleanup.
+	registerResp.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := registerResp.StatusCode, http.StatusOK; got != want {
 		t.Fatalf("register status = %d, want %d", got, want)
 	}

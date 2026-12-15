@@ -37,6 +37,11 @@ const maxFormBodySize = 16 * 1024
 // logPlayerIDKey is the structured-log attribute key for the acting player.
 const logPlayerIDKey = "player_id"
 
+const (
+	msgInternalError                   = "internal error"
+	profileHeadingKey locale.MessageID = "profile.heading"
+)
+
 // FlashCookieName / FlashCookiePath scope the one-shot banner
 // GET /profile shows after a redirecting profile POST.
 const (
@@ -104,7 +109,7 @@ func HandleProfile(logger *slog.Logger, csrfMgr *csrf.Manager, flash *auth.Signe
 			// player to the context. If it did not, 500 - the
 			// alternative is a blank form that cannot save.
 			logger.ErrorContext(r.Context(), "profile handler reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -112,7 +117,7 @@ func HandleProfile(logger *slog.Logger, csrfMgr *csrf.Manager, flash *auth.Signe
 		loc := locale.Resolve(r)
 		backHref, backLabel, next := profileBack(r)
 		data := pageData{
-			Title:       locale.Translate(loc, "profile.heading"),
+			Title:       locale.Translate(loc, profileHeadingKey),
 			DisplayName: player.DisplayName,
 			BackHref:    backHref,
 			BackLabel:   backLabel,
@@ -147,7 +152,7 @@ func HandleProfileDisplayName(
 		player, ok := auth.PlayerFromContext(r.Context())
 		if !ok {
 			logger.ErrorContext(r.Context(), "profile rename reached without a player in context")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -186,7 +191,7 @@ func HandleProfileDisplayName(
 		loc := locale.Resolve(r)
 		backHref, backLabel := backFromNext(loc, next)
 		renderer.render(w, r, http.StatusOK, pageData{
-			Title:       locale.Translate(loc, "profile.heading"),
+			Title:       locale.Translate(loc, profileHeadingKey),
 			DisplayName: updated.DisplayName,
 			Saved:       true,
 			BackHref:    backHref,
@@ -243,7 +248,7 @@ func renderRenameError(
 		logger.InfoContext(r.Context(), "profile rename rejected: empty name",
 			slog.Int64(logPlayerIDKey, a.playerID))
 		renderer.render(w, r, http.StatusBadRequest, pageData{
-			Title:       locale.Translate(loc, "profile.heading"),
+			Title:       locale.Translate(loc, profileHeadingKey),
 			DisplayName: a.currentDisplayName,
 			Message:     locale.Translate(loc, "profile.displayNameRequired"),
 			BackHref:    backHref,
@@ -254,7 +259,7 @@ func renderRenameError(
 		logger.InfoContext(r.Context(), "profile rename rejected: invalid name",
 			slog.Int64(logPlayerIDKey, a.playerID))
 		renderer.render(w, r, http.StatusBadRequest, pageData{
-			Title:       locale.Translate(loc, "profile.heading"),
+			Title:       locale.Translate(loc, profileHeadingKey),
 			DisplayName: a.currentDisplayName,
 			Message:     auth.DisplayNameErrorMessage(loc, err),
 			BackHref:    backHref,
@@ -265,7 +270,7 @@ func renderRenameError(
 		logger.InfoContext(r.Context(), "profile rename rejected: name taken",
 			slog.Int64(logPlayerIDKey, a.playerID), slog.String("attempted", a.attempted))
 		renderer.render(w, r, http.StatusConflict, pageData{
-			Title:       locale.Translate(loc, "profile.heading"),
+			Title:       locale.Translate(loc, profileHeadingKey),
 			DisplayName: a.attempted,
 			Message:     locale.Translate(loc, "profile.displayNameTaken"),
 			BackHref:    backHref,
@@ -275,7 +280,7 @@ func renderRenameError(
 	default:
 		logger.ErrorContext(r.Context(), "profile rename failed",
 			slog.Int64(logPlayerIDKey, a.playerID), slog.Any("err", err))
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		http.Error(w, msgInternalError, http.StatusInternalServerError)
 	}
 }
 

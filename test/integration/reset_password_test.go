@@ -136,7 +136,7 @@ func TestResetPassword_RejectsConsumedReplay(t *testing.T) {
 	}
 
 	first := postReset(ctx, t, authClient(t), srv.BaseURL, raw, "first-new-pass-12345")
-	first.Body.Close() //nolint:errcheck // cleanup.
+	first.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := first.StatusCode, http.StatusSeeOther; got != want {
 		t.Fatalf("first status = %d, want %d", got, want)
 	}
@@ -187,7 +187,7 @@ func TestResetPassword_PasswordTooShort(t *testing.T) {
 
 	// Retry with a good password - the token must still be live.
 	retry := postReset(ctx, t, authClient(t), srv.BaseURL, raw, "good-new-pass-12345")
-	retry.Body.Close() //nolint:errcheck // cleanup.
+	retry.Body.Close() //nolint:errcheck,revive // cleanup.
 	if got, want := retry.StatusCode, http.StatusSeeOther; got != want {
 		t.Errorf("retry status = %d, want %d", got, want)
 	}

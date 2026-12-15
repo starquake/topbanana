@@ -23,7 +23,7 @@ func HandleQuizPublishConfirm(logger *slog.Logger, csrfMgr *csrf.Manager, quizSt
 	renderer := NewTemplateRenderer(logger, csrfMgr, "admin/pages/quizpublish.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -34,7 +34,7 @@ func HandleQuizPublishConfirm(logger *slog.Logger, csrfMgr *csrf.Manager, quizSt
 		}
 
 		if qz.Published {
-			http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+			http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 
 			return
 		}
@@ -57,7 +57,7 @@ func HandleQuizPublishConfirm(logger *slog.Logger, csrfMgr *csrf.Manager, quizSt
 // HandleQuizPublish flips the quiz to published and redirects to the quiz view; publishing then locks it from content edits (#1192).
 func HandleQuizPublish(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.Store) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -78,14 +78,14 @@ func HandleQuizPublish(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 			return
 		}
 
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }
 
 // HandleQuizUnpublish returns a quiz to draft, allowed only until a real (non-preview) game has started; a played quiz renders a 409 (#1192).
 func HandleQuizUnpublish(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.Store) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -109,6 +109,6 @@ func HandleQuizUnpublish(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore q
 			return
 		}
 
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }

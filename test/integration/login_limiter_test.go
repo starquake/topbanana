@@ -50,7 +50,7 @@ func TestLogin_RateLimited(t *testing.T) {
 	defer func() {
 		for _, r := range resps {
 			if r != nil {
-				r.Body.Close() //nolint:errcheck // cleanup.
+				r.Body.Close() //nolint:errcheck,revive // cleanup.
 			}
 		}
 	}()

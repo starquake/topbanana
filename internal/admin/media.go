@@ -53,7 +53,7 @@ func HandleMediaDescriptionSave(
 	renderer := NewTemplateRenderer(logger, csrfMgr, "admin/pages/quizview.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}

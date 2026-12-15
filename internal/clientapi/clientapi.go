@@ -21,6 +21,13 @@ import (
 	"github.com/starquake/topbanana/internal/request"
 )
 
+const (
+	msgInternalError = "internal error"
+	slugIDParam      = "slugID"
+	codeParam        = "code"
+	logPlayerKey     = "player"
+)
+
 // writeInternalError records an internal failure and writes a generic
 // 500 body. The wrapped error stays in the operator's logs (with
 // context msg) but never reaches the client, where it would otherwise
@@ -32,7 +39,7 @@ import (
 // client sees is "internal error" with the appropriate status.
 func writeInternalError(w http.ResponseWriter, r *http.Request, logger *slog.Logger, msg string, err error) {
 	logger.ErrorContext(r.Context(), msg, slog.Any("err", err))
-	http.Error(w, "internal error", http.StatusInternalServerError)
+	http.Error(w, msgInternalError, http.StatusInternalServerError)
 }
 
 // writeClaimNameError writes a small JSON error body for the
@@ -341,12 +348,12 @@ func HandleQuizMeta(logger *slog.Logger, service *game.Service) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, "slugID")
+		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, slugIDParam)
 		if !ok {
 			return
 		}
 
-		qz, ok := gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue("slugID")))
+		qz, ok := gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue(slugIDParam)))
 		if !ok {
 			return
 		}
@@ -390,12 +397,12 @@ func HandleQuizLeaderboard(logger *slog.Logger, service *game.Service) http.Hand
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, "slugID")
+		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, slugIDParam)
 		if !ok {
 			return
 		}
 
-		if _, ok = gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue("slugID"))); !ok {
+		if _, ok = gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue(slugIDParam))); !ok {
 			return
 		}
 
@@ -511,12 +518,12 @@ func HandleQuizLeaderboardStream(
 		ctx, cancel := request.StreamContext(r.Context())
 		defer cancel()
 
-		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, "slugID")
+		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, slugIDParam)
 		if !ok {
 			return
 		}
 
-		if _, ok = gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue("slugID"))); !ok {
+		if _, ok = gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue(slugIDParam))); !ok {
 			return
 		}
 
@@ -656,7 +663,7 @@ func HandleCreateGame(logger *slog.Logger, service *game.Service) http.Handler {
 			// EnsurePlayer middleware should have populated this; reaching
 			// here means the route was wired without it.
 			logger.ErrorContext(ctx, "missing player on context for create game")
-			http.Error(w, "internal error", http.StatusInternalServerError)
+			http.Error(w, msgInternalError, http.StatusInternalServerError)
 
 			return
 		}
@@ -719,12 +726,12 @@ func HandleGameForQuiz(logger *slog.Logger, service *game.Service) http.Handler 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 
-		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, "slugID")
+		quizID, ok := handlers.ParseIDFromSlugPath(w, r, logger, slugIDParam)
 		if !ok {
 			return
 		}
 
-		if _, ok = gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue("slugID"))); !ok {
+		if _, ok = gateQuizRead(w, r, logger, service, quizID, handlers.SlugFromSlugID(r.PathValue(slugIDParam))); !ok {
 			return
 		}
 

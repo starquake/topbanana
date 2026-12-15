@@ -172,6 +172,8 @@ func HandlePlayerSetPassword(
 }
 
 // playerCreatePageData backs the playernew.gohtml template.
+const newPlayerTitle = "Admin Dashboard - New Player"
+
 type playerCreatePageData struct {
 	Title       string
 	DisplayName string
@@ -185,7 +187,7 @@ func HandlePlayerCreateForm(logger *slog.Logger, csrfMgr *csrf.Manager) http.Han
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		renderer.Render(w, r, http.StatusOK, playerCreatePageData{
-			Title: "Admin Dashboard - New Player",
+			Title: newPlayerTitle,
 		})
 	})
 }
@@ -212,7 +214,7 @@ func HandlePlayerCreateSubmit(
 		if err := r.ParseForm(); err != nil {
 			logger.InfoContext(r.Context(), "create-player form parse failed", slog.Any("err", err))
 			renderer.Render(w, r, http.StatusBadRequest, playerCreatePageData{
-				Title: "Admin Dashboard - New Player",
+				Title: newPlayerTitle,
 				Error: "Form was malformed or too large.",
 			})
 
@@ -222,7 +224,7 @@ func HandlePlayerCreateSubmit(
 		input := newPlayerInput(r)
 		if input.errMsg != "" {
 			renderer.Render(w, r, http.StatusBadRequest, playerCreatePageData{
-				Title:       "Admin Dashboard - New Player",
+				Title:       newPlayerTitle,
 				DisplayName: input.DisplayName, Email: input.Email,
 				Error: input.errMsg,
 			})
@@ -234,7 +236,7 @@ func HandlePlayerCreateSubmit(
 		if err != nil {
 			logger.ErrorContext(r.Context(), "error hashing password for admin-create", slog.Any("err", err))
 			renderer.Render(w, r, http.StatusInternalServerError, playerCreatePageData{
-				Title:       "Admin Dashboard - New Player",
+				Title:       newPlayerTitle,
 				DisplayName: input.DisplayName, Email: input.Email,
 				Error: "Could not create player. Try again.",
 			})
@@ -318,7 +320,7 @@ func renderCreatePlayerError(
 		logger.ErrorContext(r.Context(), "error creating player by admin", slog.Any("err", err))
 	}
 	renderer.Render(w, r, status, playerCreatePageData{
-		Title:       "Admin Dashboard - New Player",
+		Title:       newPlayerTitle,
 		DisplayName: in.DisplayName, Email: in.Email,
 		Error: msg,
 	})

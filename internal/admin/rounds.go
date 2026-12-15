@@ -34,7 +34,7 @@ func HandleRoundCreate(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 	renderer := NewTemplateRenderer(logger, csrfMgr, "admin/pages/roundform.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -58,11 +58,11 @@ func HandleRoundEdit(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.
 	renderer := NewTemplateRenderer(logger, csrfMgr, "admin/pages/roundform.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
-		roundID, ok := handlers.ParseIDFromPath(w, r, logger, "roundID")
+		roundID, ok := handlers.ParseIDFromPath(w, r, logger, roundIDParam)
 		if !ok {
 			return
 		}
@@ -133,7 +133,7 @@ func HandleRoundSave(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.
 		// strconv.FormatInt dodges gosec G710's open-redirect heuristic
 		// - gctx.Quiz.ID came from a request parameter so a fmt.Sprintf
 		// with %d would taint the redirect path.
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(gctx.Quiz.ID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(gctx.Quiz.ID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -146,14 +146,14 @@ func HandleRoundPosition(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore q
 	renderer := NewTemplateRenderer(logger, csrfMgr, "admin/pages/quizview.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
 		if _, ok = requireEditableQuizOwner(w, r, logger, csrfMgr, quizStore, quizID); !ok {
 			return
 		}
-		roundID, ok := handlers.ParseIDFromPath(w, r, logger, "roundID")
+		roundID, ok := handlers.ParseIDFromPath(w, r, logger, roundIDParam)
 		if !ok {
 			return
 		}
@@ -188,7 +188,7 @@ func HandleQuestionPosition(logger *slog.Logger, csrfMgr *csrf.Manager, quizStor
 	renderer := NewTemplateRenderer(logger, csrfMgr, "admin/pages/quizview.gohtml")
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -257,7 +257,7 @@ func positionFromForm(
 // questions via the ON DELETE CASCADE on questions.round_id.
 func HandleRoundDelete(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.Store) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -266,7 +266,7 @@ func HandleRoundDelete(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 			return
 		}
 
-		roundID, ok := handlers.ParseIDFromPath(w, r, logger, "roundID")
+		roundID, ok := handlers.ParseIDFromPath(w, r, logger, roundIDParam)
 		if !ok {
 			return
 		}
@@ -301,7 +301,7 @@ func HandleRoundDelete(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 			return
 		}
 
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -310,7 +310,7 @@ func HandleRoundDelete(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore qui
 // keep ids opaque (#339 / #444).
 func HandleQuestionMoveToRound(logger *slog.Logger, csrfMgr *csrf.Manager, quizStore quiz.Store) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+		quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 		if !ok {
 			return
 		}
@@ -347,7 +347,7 @@ func HandleQuestionMoveToRound(logger *slog.Logger, csrfMgr *csrf.Manager, quizS
 			return
 		}
 
-		http.Redirect(w, r, "/admin/quizzes/"+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
+		http.Redirect(w, r, quizPathPrefix+strconv.FormatInt(quizID, 10), http.StatusSeeOther)
 	})
 }
 
@@ -372,11 +372,11 @@ func loadRoundForSave(
 	csrfMgr *csrf.Manager,
 	quizStore quiz.Store,
 ) (*roundSaveCtx, bool) {
-	quizID, ok := handlers.ParseIDFromPath(w, r, logger, "quizID")
+	quizID, ok := handlers.ParseIDFromPath(w, r, logger, quizIDParam)
 	if !ok {
 		return nil, false
 	}
-	roundID, ok := handlers.ParseIDFromPath(w, r, logger, "roundID")
+	roundID, ok := handlers.ParseIDFromPath(w, r, logger, roundIDParam)
 	if !ok {
 		return nil, false
 	}
