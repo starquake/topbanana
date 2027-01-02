@@ -6,6 +6,8 @@ Top Banana! is a self-hosted quiz service built with Go, focussing on simplicity
 
 This is a personal project. The source is public, but I don't accept outside issues or pull requests.
 
+Found a bug? Post it in [Discussions](https://github.com/starquake/topbanana/discussions).
+
 ## Demo
 
 Try it live at **[demo.topbanana.app](https://demo.topbanana.app/)**. One click signs you in to a shared host account (no sign-up), so you can build and host a quiz. Everything resets daily.
