@@ -4,6 +4,10 @@ Top Banana! is a self-hosted quiz service built with Go, focussing on simplicity
 [![Go Report Card](https://goreportcard.com/badge/github.com/starquake/topbanana)](https://goreportcard.com/report/github.com/starquake/topbanana)
 ![coverage](https://raw.githubusercontent.com/starquake/topbanana/badges/.badges/main/coverage.svg)
 
+This is a personal project. The source is public, but I don't accept outside issues or pull requests.
+
+Found a bug? Post it in [Discussions](https://github.com/starquake/topbanana/discussions).
+
 ## Demo
 
 Try it live at **[demo.topbanana.app](https://demo.topbanana.app/)**. One click signs you in to a shared host account (no sign-up), so you can build and host a quiz. Everything resets daily.
@@ -164,7 +168,7 @@ Two settings pair with a proxy:
 
 ## Development
 
-Building from source, the project layout, the dev server, and the test suite are covered in [`docs/development.md`](docs/development.md). To contribute, read [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Building from source, the project layout, the dev server, and the test suite are covered in [`docs/development.md`](docs/development.md). The working rules are in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## AI use
 
